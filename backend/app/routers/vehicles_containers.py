@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from typing import Literal
 
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.schemas.vehicles_containers import VehicleContainerCreate, VehicleContainerOut, VehicleContainerListItem
 from app.crud import users, vehicles_containers
@@ -18,17 +19,24 @@ def create_vehicle_container(body: VehicleContainerCreate, db: Session = Depends
         raise HTTPException(status_code=404, detail="no user with that haulier_id")
     if haulier.role != "haulier":
         raise HTTPException(status_code=409, detail="that user is not a haulier")
-    
-    vehicle_container = vehicles_containers.create_vehicle_container(
-        db,
-        type=body.type,
-        identifier=body.identifier,
-        size=body.size,
-        haulier_id=body.haulier_id,
-        description=body.description,
-    )
-    
-    db.commit()
+    try:
+        vehicle_container = vehicles_containers.create_vehicle_container(
+            db,
+            type=body.type,
+            identifier=body.identifier,
+            size=body.size,
+            haulier_id=body.haulier_id,
+            description=body.description,
+        )
+        db.commit()
+    except IntegrityError as e:
+        db.rollback()
+        constraint = e.orig.diag.constraint_name  # which database rule broke (psycopg 3)
+        if constraint == "vehicles_containers_identifier_key":
+            raise HTTPException(status_code=409, detail="that identifier is already registered")
+        if constraint == "vehicles_containers_haulier_id_fkey":
+            raise HTTPException(status_code=404, detail="no user with that haulier_id")
+        raise  # a rule we didn't expect: let it become a 500, so it gets noticed
     return vehicle_container
 
 

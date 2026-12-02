@@ -23,17 +23,17 @@ def test_create_vehicle_container_wrong_id(client):
     
 def test_list_filters_by_type(client, haulier):
     r1 = client.post("/vehicles-containers", json={
-        "type": "container",
-        "identifier": "MSKU1000001",
+        "type": "vehicle",
+        "identifier": "KTP005",
         "size": "small",
         "haulier_id": haulier,
     })
     assert r1.status_code == 201
     
     r2 = client.post("/vehicles-containers", json={
-        "type": "vehicle",
-        "identifier": "KTP005",
-        "size": "small",
+        "type": "container",
+        "identifier": "MSKU1000001",
+        "size": "standard",
         "haulier_id": haulier,
     })
     assert r2.status_code == 201
@@ -46,3 +46,22 @@ def test_list_filters_by_type(client, haulier):
     assert items[0]["type"] == "container"
     assert items[0]["identifier"] == "MSKU1000001"
     
+
+def test_repeat_identifier_returns_409(client, haulier):
+    vehicle_test = {
+        "type": "vehicle",
+        "identifier": "LAG006",
+        "size": "small",
+        "haulier_id": haulier,
+    }
+
+    r1 = client.post("/vehicles-containers", json=vehicle_test)
+    assert r1.status_code == 201
+    assert r1.json()["status"] == "registered"
+
+    second = dict(vehicle_test)   # a copy, so the first dict stays unchanged
+    second["size"] = "large"      # different size, same identifier
+
+    r2 = client.post("/vehicles-containers", json=second)
+    assert r2.status_code == 409
+    assert r2.json()["detail"] == "that identifier is already registered"
