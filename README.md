@@ -24,3 +24,7 @@ Backend for running a container yard: vehicle and container registration, time-w
 
 ## What it does not do
 <!-- FILLED AT STEP 35 — stated plainly, with the reason for each -->
+
+
+## Evidence
+2026-12-02 · 5 tests pass in 1.97s (pytest tests -v)
