@@ -58,7 +58,7 @@ export default function RegisterForm({ onAdd }) {
             </label>
 
             <label>
-                size:
+                Size:
                 <select value={size}
                 onChange={e => setSize(e.target.value)}
                 >
@@ -69,7 +69,7 @@ export default function RegisterForm({ onAdd }) {
             </label>
 
             <label>
-                haulier_id:
+                Haulier ID:
                 <input value={haulierId}
                 type="number"
                 onChange={e => setHaulierId(e.target.value)}
