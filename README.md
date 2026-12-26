@@ -9,6 +9,7 @@ Backend for running a container yard: vehicle and container registration, time-w
 <!-- FILLED AT STEPS 20, 21, 22 — one line per address, as you build each -->
 
 ## How to run it
+Frontend: cd frontend → npm run dev → http://localhost:5173
 
 ### What you need first
 <!-- FILLED AT STEP 10 — each program, its version, and the command that checks it -->
